@@ -14,8 +14,7 @@
         <div>
             <p class="text-sm font-bold text-gray-900">{{ $order->order_number }}</p>
             <p class="text-xs text-gray-500">{{ $order->ordered_at?->format('H:i') }}
-                · {{ ['dine_in' => 'Dine In', 'take_away' => 'Take Away', 'room_service' => 'Room Service'][$order->order_type] }}
-                @if ($order->area) · {{ $order->locationLabel() }} @endif
+                · {{ $order->order_type === \App\Models\Order::TYPE_TAKE_AWAY ? 'Penjualan' : $order->order_type }}
             </p>
         </div>
         @if ($order->payments()->where('status', \App\Models\Payment::STATUS_PAID)->exists())

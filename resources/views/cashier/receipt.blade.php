@@ -14,7 +14,7 @@
         $footer = $settings->get('receipt.footer', 'Terima kasih atas kunjungan Anda');
         $totalPaid = $order->payments()->where('status', \App\Models\Payment::STATUS_PAID)->sum('amount');
         $change = max(0, $totalPaid - $order->grand_total);
-        $typeLabels = ['dine_in' => 'Dine In', 'take_away' => 'Take Away', 'room_service' => 'Room Service'];
+        $typeLabels = [\App\Models\Order::TYPE_TAKE_AWAY => 'Penjualan'];
     @endphp
 
     <div class="mx-auto max-w-md">
@@ -30,9 +30,6 @@
                 @if ($business['phone']) <p class="text-xs text-gray-500">Telp: {{ $business['phone'] }}</p> @endif
                 <p class="mt-2 text-lg font-semibold tracking-wide text-gray-900">{{ $order->order_number }}</p>
                 <p class="text-xs text-gray-500">{{ $order->ordered_at?->format('d/m/Y H:i') }} · {{ $typeLabels[$order->order_type] ?? $order->order_type }}</p>
-                @if ($order->area)
-                    <p class="text-xs text-gray-500">{{ $order->area->name }} · {{ $order->locationLabel() }}</p>
-                @endif
                 @if ($order->customer_name)
                     <p class="mt-1 text-xs text-gray-600">Atas nama: {{ $order->customer_name }}</p>
                 @endif

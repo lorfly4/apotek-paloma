@@ -31,4 +31,9 @@ class ProductStockMovement extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function actor()
+    {
+        return $this->belongsTo(User::class, 'actor_id');
+    }
 }

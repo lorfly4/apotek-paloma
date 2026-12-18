@@ -1,32 +1,25 @@
 <?php
 
-use App\Http\Controllers\Admin\AreaController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\DiningTableController;
 use App\Http\Controllers\Admin\DiscountController;
-use App\Http\Controllers\Admin\IngredientController;
 use App\Http\Controllers\Admin\InventoryController;
-use App\Http\Controllers\Admin\LocationQrController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\RefundController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\RoomController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ShiftController;
-use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\WarehouseController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Cashier\CashierController;
 use App\Http\Controllers\Cashier\OrderActionController;
 use App\Http\Controllers\Cashier\ReceiptController;
-use App\Http\Controllers\Customer\PaymentRedirectController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Payment\MockWebhookController;
+use App\Http\Controllers\Payment\PaymentRedirectController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -60,27 +53,7 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'))->name('home');
 
-Route::prefix('menu')->name('menu.')->group(function () {
-    Route::get('/', fn () => abort(404))->name('index');
-    Route::get('/category/{category:slug}', fn () => abort(404))->name('category');
-    Route::get('/order', fn () => abort(404))->name('order');
-    Route::get('/{product}', fn () => abort(404))->name('show');
-});
-
-Route::prefix('cart')->name('cart.')->group(function () {
-    Route::get('/', fn () => abort(404))->name('index');
-    Route::post('/add', fn () => abort(404))->name('add');
-    Route::post('/update/{productId}', fn () => abort(404))->name('update');
-    Route::post('/remove/{productId}', fn () => abort(404))->name('remove');
-    Route::post('/discount', fn () => abort(404))->name('discount');
-});
-
-Route::post('/checkout', fn () => abort(404))->name('checkout.store');
-Route::get('/track/{order:order_number}', fn () => abort(404))->name('tracking.show');
-Route::get('/order-history', fn () => abort(404))->name('tracking.history');
-Route::post('/track/{order:order_number}/cancel', fn () => abort(404))->name('tracking.cancel');
-
-Route::middleware(['auth', 'active', 'role:cashier|manager|admin|kitchen'])->group(function () {
+Route::middleware(['auth', 'active', 'role:cashier|manager|admin'])->group(function () {
     Route::get('/payment/mock/{payment}', [PaymentRedirectController::class, 'show'])->name('payment.mock.pay');
     Route::post('/payment/mock/{payment}/process', [PaymentRedirectController::class, 'process'])->name('payment.mock.process');
     Route::get('/payment/qris/{payment}', [PaymentRedirectController::class, 'qrisShow'])->name('payment.qris.pay');
@@ -90,7 +63,7 @@ Route::post('/webhook/payment/mock', [MockWebhookController::class, 'handle'])
     ->middleware('throttle:60,1')
     ->name('webhook.payment.mock');
 
-Route::middleware(['auth', 'active', 'role:cashier|manager|admin|kitchen'])->prefix('cashier')->name('cashier.')->group(function () {
+Route::middleware(['auth', 'active', 'role:cashier|manager|admin'])->prefix('cashier')->name('cashier.')->group(function () {
     Route::get('/', [CashierController::class, 'dashboard'])->name('dashboard');
     Route::get('/orders', [CashierController::class, 'orders'])->name('orders');
     Route::get('/orders/create', [CashierController::class, 'create'])->name('orders.create');
@@ -117,54 +90,16 @@ Route::middleware(['auth', 'active', 'can:inventory.view'])->prefix('admin')->na
     Route::get('/inventory/movements', [InventoryController::class, 'movements'])->name('inventory.movements');
 });
 
-Route::prefix('kitchen')->name('kitchen.')->group(function () {
-    Route::get('/', fn () => abort(404))->name('dashboard');
-    Route::get('/board/freshness', fn () => abort(404))->name('board.freshness');
-    Route::post('/orders/{order}/status', fn () => abort(404))->name('orders.status');
-    Route::post('/orders/{order}/cancel', fn () => abort(404))->name('orders.cancel');
-});
-
 Route::middleware(['auth', 'active', 'role:admin|manager'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', AdminDashboardController::class)->name('dashboard');
 
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
-    Route::resource('areas', AreaController::class);
-
-    Route::get('/rooms', [RoomController::class, 'indexAll'])->name('rooms.index');
-    Route::get('/rooms/create', [RoomController::class, 'create'])->name('rooms.create');
-    Route::post('/rooms', [RoomController::class, 'store'])->name('rooms.store');
-    Route::get('/rooms/{room}/edit', [RoomController::class, 'edit'])->name('rooms.edit');
-    Route::put('/rooms/{room}', [RoomController::class, 'update'])->name('rooms.update');
-    Route::delete('/rooms/{room}', [RoomController::class, 'destroy'])->name('rooms.destroy');
-
-    Route::get('/dining-tables', [DiningTableController::class, 'indexAll'])->name('dining-tables.index');
-    Route::get('/dining-tables/create', [DiningTableController::class, 'create'])->name('dining-tables.create');
-    Route::post('/dining-tables', [DiningTableController::class, 'store'])->name('dining-tables.store');
-    Route::get('/dining-tables/{table}/edit', [DiningTableController::class, 'edit'])->name('dining-tables.edit');
-    Route::put('/dining-tables/{table}', [DiningTableController::class, 'update'])->name('dining-tables.update');
-    Route::delete('/dining-tables/{table}', [DiningTableController::class, 'destroy'])->name('dining-tables.destroy');
-    Route::get('/dining-tables/{table}/qr-code', [LocationQrController::class, 'table'])->name('tables.qr');
-
-    Route::get('/rooms/{room}/qr-code', [LocationQrController::class, 'room'])->name('rooms.qr');
-
     Route::resource('payment-methods', PaymentMethodController::class)->except('show');
     Route::resource('discounts', DiscountController::class)->except('show');
     Route::post('/discounts/weekly', [DiscountController::class, 'weekly'])->name('discounts.weekly');
     Route::resource('users', UserController::class)->except('show');
     Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
-
-    Route::post('/inventory/{ingredient}/adjust', [InventoryController::class, 'adjust'])->name('inventory.adjust');
-    Route::get('/inventory/stock-in', [InventoryController::class, 'stockInForm'])->name('inventory.stock-in.form');
-    Route::post('/inventory/stock-in', [InventoryController::class, 'stockIn'])->name('inventory.stock-in.store');
-    Route::get('/inventory/stock-out', [InventoryController::class, 'stockOutForm'])->name('inventory.stock-out.form');
-    Route::post('/inventory/stock-out', [InventoryController::class, 'stockOut'])->name('inventory.stock-out.store');
-    Route::get('/inventory/transfer', [InventoryController::class, 'transferForm'])->name('inventory.transfer.form');
-    Route::post('/inventory/transfer', [InventoryController::class, 'transfer'])->name('inventory.transfer.store');
-
-    Route::resource('ingredients', IngredientController::class)->except('show');
-    Route::resource('warehouses', WarehouseController::class)->except('show');
-    Route::resource('suppliers', SupplierController::class)->except('show');
 
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 

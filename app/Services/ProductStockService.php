@@ -24,11 +24,17 @@ class ProductStockService
                 continue;
             }
 
-            $this->decrement($product, $item->quantity, OrderItem::class, $item->id);
+            $this->decrement(
+                $product,
+                $item->quantity,
+                OrderItem::class,
+                $item->id,
+                $order->created_by ? (string) $order->created_by : null,
+            );
         }
     }
 
-    public function reverse(Order $order): void
+    public function reverse(Order $order, ?int $actorId = null): void
     {
         foreach ($order->items as $item) {
             if (! $item->product_id) {
@@ -41,7 +47,13 @@ class ProductStockService
                 continue;
             }
 
-            $this->increment($product, $item->quantity, Order::class, $order->id);
+            $this->increment(
+                $product,
+                $item->quantity,
+                Order::class,
+                $order->id,
+                $actorId ? (string) $actorId : null,
+            );
         }
     }
 

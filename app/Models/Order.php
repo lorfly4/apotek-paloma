@@ -58,7 +58,7 @@ class Order extends Model
     ];
 
     protected $fillable = [
-        'order_number', 'order_type', 'area_id', 'table_id', 'room_id',
+        'order_number', 'order_type',
         'customer_name', 'customer_phone', 'notes',
         'subtotal', 'discount_amount', 'tax_amount', 'service_charge_amount', 'grand_total',
         'order_status', 'payment_status', 'created_by', 'idempotency_key',
@@ -87,21 +87,6 @@ class Order extends Model
     public function items()
     {
         return $this->hasMany(OrderItem::class);
-    }
-
-    public function area()
-    {
-        return $this->belongsTo(Area::class);
-    }
-
-    public function table()
-    {
-        return $this->belongsTo(DiningTable::class, 'table_id');
-    }
-
-    public function room()
-    {
-        return $this->belongsTo(Room::class);
     }
 
     public function creator()
@@ -136,11 +121,7 @@ class Order extends Model
 
     public function locationLabel(): string
     {
-        return match ($this->order_type) {
-            self::TYPE_DINE_IN => $this->table?->name ?? $this->table?->table_number ?? 'Dine-in',
-            self::TYPE_ROOM_SERVICE => $this->room?->name ?? $this->room?->room_number ?? 'Room service',
-            default => 'Take away',
-        };
+        return 'Penjualan';
     }
 
     public function isTerminal(): bool

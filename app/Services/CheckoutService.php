@@ -27,7 +27,9 @@ class CheckoutService
             throw new RuntimeException('Keranjang kosong');
         }
 
-        $this->validateLocation($orderType, $data);
+        if ($orderType !== Order::TYPE_TAKE_AWAY) {
+            throw new RuntimeException('Tipe transaksi tidak tersedia untuk apotek');
+        }
 
         if ($idempotencyKey) {
             $existing = Order::where('idempotency_key', $idempotencyKey)->first();
@@ -87,9 +89,6 @@ class CheckoutService
             $order = Order::create([
                 'order_number' => $this->orderNumber->generate(),
                 'order_type' => $orderType,
-                'area_id' => $data['area_id'] ?? null,
-                'table_id' => $data['table_id'] ?? null,
-                'room_id' => $data['room_id'] ?? null,
                 'has_kitchen_items' => $products->where('is_kitchen', true)->isNotEmpty(),
                 'customer_name' => $data['customer_name'] ?? null,
                 'customer_phone' => $data['customer_phone'] ?? null,
@@ -124,20 +123,5 @@ class CheckoutService
 
             return ['order' => $order, 'created' => true];
         });
-    }
-
-    private function validateLocation(string $orderType, array $data): void
-    {
-        if ($orderType === Order::TYPE_DINE_IN) {
-            if (empty($data['table_id'])) {
-                throw new RuntimeException('Meja wajib dipilih untuk dine-in');
-            }
-        }
-
-        if ($orderType === Order::TYPE_ROOM_SERVICE) {
-            if (empty($data['room_id'])) {
-                throw new RuntimeException('Room wajib dipilih untuk room service');
-            }
-        }
     }
 }

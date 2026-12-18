@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Area;
 use App\Models\Category;
-use App\Models\DiningTable;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -18,61 +16,6 @@ class AdminCrudFeatureTest extends TestCase
         parent::setUp();
 
         $this->seedStaffRolesAndSettings();
-    }
-
-    public function test_admin_can_edit_dining_table_without_changing_number(): void
-    {
-        $area = Area::factory()->create();
-        $table = DiningTable::factory()->create([
-            'area_id' => $area->id,
-            'table_number' => 'T1',
-        ]);
-
-        $this->actAsFresh($this->adminUser())
-            ->put(route('admin.dining-tables.update', $table), [
-                'area_id' => $area->id,
-                'table_number' => 'T1',
-                'name' => 'Meja dekat jendela',
-                'status' => 'available',
-                'is_active' => true,
-            ])
-            ->assertRedirect(route('admin.dining-tables.index'));
-
-        $this->assertDatabaseHas('dining_tables', [
-            'id' => $table->id,
-            'table_number' => 'T1',
-            'name' => 'Meja dekat jendela',
-        ]);
-    }
-
-    public function test_admin_can_update_area_address_geo_and_hours(): void
-    {
-        $area = Area::factory()->create();
-
-        $this->actAsFresh($this->adminUser())
-            ->put(route('admin.areas.update', $area), [
-                'name' => 'Restoran Utama',
-                'slug' => 'restoran-utama',
-                'type' => 'restaurant',
-                'description' => 'Area dining utama',
-                'address' => 'https://www.google.com/maps/search/?api=1&query=-6.9043,107.6181',
-                'latitude' => -6.9043,
-                'longitude' => 107.6181,
-                'open_time' => '11:00',
-                'close_time' => '22:00',
-                'is_active' => true,
-                'sort_order' => 0,
-            ])
-            ->assertRedirect(route('admin.areas.index'));
-
-        $this->assertDatabaseHas('areas', [
-            'id' => $area->id,
-            'address' => 'https://www.google.com/maps/search/?api=1&query=-6.9043,107.6181',
-            'latitude' => -6.9043,
-            'longitude' => 107.6181,
-            'open_time' => '11:00',
-            'close_time' => '22:00',
-        ]);
     }
 
     public function test_creating_category_with_soft_deleted_slug_gets_suffixed_slug(): void
@@ -170,8 +113,6 @@ class AdminCrudFeatureTest extends TestCase
     {
         $admin = $this->adminUser();
 
-        $area = Area::factory()->create();
-
         $this->actAsFresh($admin)
             ->post(route('admin.categories.store'), [
                 'name' => 'Dessert',
@@ -196,8 +137,8 @@ class AdminCrudFeatureTest extends TestCase
         ]);
 
         $this->actAsFresh($admin)
-            ->get(route('admin.areas.index', ['search' => $area->name]))
+            ->get(route('admin.categories.index'))
             ->assertOk()
-            ->assertSee($area->name);
+            ->assertSee('Dessert Premium');
     }
 }

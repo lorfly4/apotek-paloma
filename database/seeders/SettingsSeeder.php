@@ -13,17 +13,16 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $settings = [
-            ['business.name', 'My Restaurant Resort', 'Nama bisnis', 'general'],
+            ['business.name', 'Apotek Paloma', 'Nama bisnis', 'general'],
             ['business.address', '', 'Alamat bisnis', 'general'],
             ['business.phone', '', 'Telepon bisnis', 'general'],
-            ['receipt.footer', 'Terima kasih atas kunjungan Anda', 'Footer struk', 'receipt'],
+            ['receipt.footer', 'Terima kasih telah berbelanja', 'Footer struk', 'receipt'],
             ['pricing.tax_rate', '0', 'Tarif pajak (%)', 'pricing'],
-            ['pricing.service_charge_rate', '5', 'Tarif service charge (%)', 'pricing'],
+            ['pricing.service_charge_rate', '0', 'Tarif service charge (%)', 'pricing'],
             ['pricing.pay_later', 'false', 'Izinkan bayar di kasir (pay-later)', 'pricing'],
             ['pricing.rounding', '0.01', 'Aturan pembulatan IDR', 'pricing'],
             ['order.timeout_minutes', '15', 'Batas waktu pembayaran online (menit)', 'general'],
             ['inventory.low_stock_threshold', '10', 'Ambang stok rendah', 'inventory'],
-            ['feature.kds_enabled', 'true', 'Aktifkan Kitchen Display', 'features'],
             ['feature.soldout_label_product', 'true', 'Tampilkan label sold out pada produk', 'features'],
             ['timezone', 'Asia/Jakarta', 'Zona waktu laporan', 'general'],
             ['currency', 'IDR', 'Mata uang', 'general'],

@@ -70,7 +70,7 @@
         $footer = $settings->get('receipt.footer', 'Terima kasih atas kunjungan Anda');
         $totalPaid = $order->payments()->where('status', \App\Models\Payment::STATUS_PAID)->sum('amount');
         $change = max(0, $totalPaid - $order->grand_total);
-        $typeLabels = ['dine_in' => 'Dine In', 'take_away' => 'Take Away', 'room_service' => 'Room Service'];
+        $typeLabels = [\App\Models\Order::TYPE_TAKE_AWAY => 'Penjualan'];
         $money = fn ($n) => number_format((float) $n, 0, ',', '.');
 
         // Kode pendek (seperti "Kode 1133" pada foto) diambil dari 4 digit terakhir nomor pesanan.
@@ -100,9 +100,6 @@
     @endif
     @if ($order->customer_name)
         <div class="row"><span>Pelanggan</span><span>{{ $order->customer_name }}</span></div>
-    @endif
-    @if ($order->area)
-        <div class="row"><span>Lokasi</span><span>{{ $order->area->name }} · {{ $order->locationLabel() }}</span></div>
     @endif
 
     <div class="break"></div>

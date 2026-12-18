@@ -44,16 +44,7 @@ class StoreCashierOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'order_type' => ['required', Rule::in([Order::TYPE_DINE_IN, Order::TYPE_TAKE_AWAY])],
-            'table_id' => [
-                'exclude_unless:order_type,'.Order::TYPE_DINE_IN,
-                'required',
-                'integer',
-                Rule::exists('dining_tables', 'id')
-                    ->where('is_active', true)
-                    ->where('status', 'available')
-                    ->whereNull('deleted_at'),
-            ],
+            'order_type' => ['required', Rule::in([Order::TYPE_TAKE_AWAY])],
             'product_ids' => ['required', 'array', 'min:1'],
             'product_ids.*' => ['required', 'integer', 'distinct', 'exists:products,id'],
             'quantities' => ['required', 'array'],
@@ -87,8 +78,6 @@ class StoreCashierOrderRequest extends FormRequest
         return [
             'order_type.required' => 'Tipe pesanan wajib dipilih.',
             'order_type.in' => 'Tipe pesanan tidak valid.',
-            'table_id.required' => 'Pilih meja untuk pesanan dine in.',
-            'table_id.exists' => 'Meja yang dipilih tidak tersedia.',
             'product_ids.required' => 'Pilih minimal satu produk untuk transaksi.',
             'product_ids.min' => 'Pilih minimal satu produk untuk transaksi.',
             'product_ids.*.exists' => 'Produk yang dipilih tidak tersedia.',

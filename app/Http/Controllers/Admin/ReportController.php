@@ -187,7 +187,6 @@ class ReportController extends Controller
             $sheet->setCellValue("A{$row}", $order->order_number);
             $sheet->setCellValue("B{$row}", $order->ordered_at?->format('d/m/Y H:i'));
             $sheet->setCellValue("C{$row}", ['dine_in' => 'Dine In', 'take_away' => 'Take Away', 'room_service' => 'Room Service'][$order->order_type] ?? $order->order_type);
-            $sheet->setCellValue("D{$row}", $order->area?->name.' / '.$order->locationLabel());
             $sheet->setCellValue("E{$row}", Order::$flowLabels[$order->order_status] ?? $order->order_status);
             $sheet->setCellValue("F{$row}", ['paid' => 'Lunas', 'pending' => 'Belum', 'failed' => 'Gagal', 'expired' => 'Kadaluarsa'][$order->payment_status] ?? $order->payment_status);
             $sheet->setCellValue("G{$row}", (float) $order->subtotal);

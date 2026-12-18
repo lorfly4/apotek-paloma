@@ -109,7 +109,7 @@ class OrderStatusService
                     'created_at' => now(),
                 ]);
 
-                $this->productStock->reverse($order);
+                $this->productStock->reverse($order, $actorId);
 
                 $this->refundSettledPayments($order, $actorId);
             }

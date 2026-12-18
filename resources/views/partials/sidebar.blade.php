@@ -43,26 +43,11 @@
         @if (auth()->user()->can('catalog.manage'))
             <a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                Kategori Menu
+                Kategori Obat
             </a>
             <a href="{{ route('admin.products.index') }}" class="{{ request()->routeIs('admin.products.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16l-1 13H5L4 7zm4 0V5a4 4 0 0114 0v2"/></svg>
                 Produk
-            </a>
-        @endif
-
-        @if (auth()->user()->can('location.manage'))
-            <a href="{{ route('admin.areas.index') }}" class="{{ request()->routeIs('admin.areas.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                Area
-            </a>
-            <a href="{{ route('admin.dining-tables.index') }}" class="{{ request()->routeIs('admin.dining-tables.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                Meja Makan
-            </a>
-            <a href="{{ route('admin.rooms.index') }}" class="{{ request()->routeIs('admin.rooms.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10"/></svg>
-                Room
             </a>
         @endif
 
@@ -73,23 +58,6 @@
             </a>
         @endif
 
-        @if (auth()->user()->can('inventory.update'))
-            <a href="{{ route('admin.ingredients.index') }}" class="{{ request()->routeIs('admin.ingredients.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3m14.5-6.5a9.2 9.2 0 01-11 13 9.2 9.2 0 0113-11z"/></svg>
-                Bahan Baku
-            </a>
-        @endif
-
-        @if (auth()->user()->can('inventory.update'))
-            <a href="{{ route('admin.warehouses.index') }}" class="{{ request()->routeIs('admin.warehouses.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h4v-9h10v9h4M3 21v-8l1-1m0 0L9 3h6l5 9M10 9h4"/></svg>
-                Gudang
-            </a>
-            <a href="{{ route('admin.suppliers.index') }}" class="{{ request()->routeIs('admin.suppliers.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-2 4m0 0v10a1 1 0 01-1 1H6a1 1 0 01-1-1V8m14 0H4m2 0l-2 4h16l-2-4"/></svg>
-                Pemasok
-            </a>
-        @endif
 
         @if (auth()->user()->can('discount.manage'))
             <a href="{{ route('admin.discounts.index') }}" class="{{ request()->routeIs('admin.discounts.*') ? 'bg-brand-500/15 text-brand-300' : 'bg-night-900 text-stone-100 hover:bg-night-750' }} flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium">

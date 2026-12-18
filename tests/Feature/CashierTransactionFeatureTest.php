@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Area;
-use App\Models\DiningTable;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,17 +49,11 @@ class CashierTransactionFeatureTest extends TestCase
             'name' => 'Produk Tidak Dipilih',
             'stock_type' => 'unlimited',
         ]);
-        $table = DiningTable::factory()->create(['table_number' => 'T001']);
-
         $this->actingAs($cashier)
             ->get(route('cashier.orders.create'))
             ->assertOk()
             ->assertSee('Nasi Goreng')
             ->assertSee('Es Teh')
-            ->assertSee('Take Away')
-            ->assertSee('Dine In')
-            ->assertSee('Pilih Meja')
-            ->assertSee($table->table_number)
             ->assertSee('Rp 25.000')
             ->assertSee('Stok: 5')
             ->assertSee('Stok: Tidak terbatas')
@@ -106,6 +98,14 @@ class CashierTransactionFeatureTest extends TestCase
             'product_id' => $unselectedProduct->id,
         ]);
         $this->assertSame(3, $food->fresh()->stock);
+        $this->assertDatabaseHas('product_stock_movements', [
+            'product_id' => $food->id,
+            'type' => 'OUT',
+            'quantity' => 2,
+            'before' => 5,
+            'after' => 3,
+            'actor_id' => $cashier->id,
+        ]);
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'create',
             'module' => 'order',
@@ -160,81 +160,6 @@ class CashierTransactionFeatureTest extends TestCase
         $this->assertSame(1, $product->fresh()->stock);
     }
 
-    public function test_cashier_can_create_dine_in_transaction_for_available_table(): void
-    {
-        $cashier = $this->cashierUser();
-        $area = Area::factory()->create();
-        $table = DiningTable::factory()->create([
-            'area_id' => $area->id,
-            'table_number' => 'T101',
-            'status' => 'available',
-            'is_active' => true,
-        ]);
-        $product = Product::factory()->create([
-            'stock_type' => 'unlimited',
-            'is_kitchen' => false,
-        ]);
-
-        $response = $this->actingAs($cashier)->post(route('cashier.orders.store'), [
-            'order_type' => Order::TYPE_DINE_IN,
-            'table_id' => $table->id,
-            'product_ids' => [$product->id],
-            'quantities' => [$product->id => 1],
-        ]);
-
-        $order = Order::query()->firstOrFail();
-        $response->assertRedirect(route('cashier.orders.show', $order));
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'order_type' => Order::TYPE_DINE_IN,
-            'table_id' => $table->id,
-            'area_id' => $area->id,
-        ]);
-    }
-
-    public function test_cashier_must_select_an_available_table_for_dine_in_transaction(): void
-    {
-        $cashier = $this->cashierUser();
-        $product = Product::factory()->create();
-
-        $this->actingAs($cashier)
-            ->from(route('cashier.orders.create'))
-            ->post(route('cashier.orders.store'), [
-                'order_type' => Order::TYPE_DINE_IN,
-                'table_id' => '',
-                'product_ids' => [$product->id],
-                'quantities' => [$product->id => 1],
-            ])
-            ->assertRedirect(route('cashier.orders.create'))
-            ->assertSessionHasErrors([
-                'table_id' => 'Pilih meja untuk pesanan dine in.',
-            ]);
-
-        $this->assertSame(0, Order::count());
-    }
-
-    public function test_cashier_cannot_use_an_occupied_table_for_dine_in_transaction(): void
-    {
-        $cashier = $this->cashierUser();
-        $table = DiningTable::factory()->create(['status' => 'occupied']);
-        $product = Product::factory()->create();
-
-        $this->actingAs($cashier)
-            ->from(route('cashier.orders.create'))
-            ->post(route('cashier.orders.store'), [
-                'order_type' => Order::TYPE_DINE_IN,
-                'table_id' => $table->id,
-                'product_ids' => [$product->id],
-                'quantities' => [$product->id => 1],
-            ])
-            ->assertRedirect(route('cashier.orders.create'))
-            ->assertSessionHasErrors([
-                'table_id' => 'Meja yang dipilih tidak tersedia.',
-            ]);
-
-        $this->assertSame(0, Order::count());
-    }
-
     public function test_staff_without_order_create_permission_cannot_create_transaction(): void
     {
         $kitchen = $this->kitchenUser();
@@ -255,6 +180,5 @@ class CashierTransactionFeatureTest extends TestCase
             ->assertSee('Riwayat Pergerakan')
             ->assertDontSee('Stok Masuk');
 
-        $this->get(route('admin.inventory.stock-in.form'))->assertForbidden();
     }
 }

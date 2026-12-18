@@ -190,7 +190,7 @@
                             <li class="flex items-center justify-between gap-3 py-2">
                                 <div>
                                     <p class="text-sm font-medium text-gray-900">{{ $order->order_number }}</p>
-                                    <p class="text-xs text-gray-500">{{ $order->ordered_at?->format('d M H:i') }} · {{ $order->locationLabel() }}</p>
+                                    <p class="text-xs text-gray-500">{{ $order->ordered_at?->format('d M H:i') }}</p>
                                 </div>
                                 <div class="text-right">
                                     <p class="text-sm font-semibold text-gray-900">Rp {{ number_format($order->grand_total, 0, ',', '.') }}</p>

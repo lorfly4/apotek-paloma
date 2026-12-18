@@ -31,7 +31,6 @@ class RolePermissionSeeder extends Seeder
         $this->createUser('admin@pos.local', 'Administrator', Permissions::ROLE_ADMIN, env('SEED_ADMIN_PASSWORD', 'ChangeMe-1234!'));
         $this->createUser('manager@pos.local', 'Manager', Permissions::ROLE_MANAGER, env('SEED_MANAGER_PASSWORD', 'ChangeMe-1234!'));
         $this->createUser('cashier@pos.local', 'Kasir', Permissions::ROLE_CASHIER, env('SEED_CASHIER_PASSWORD', 'ChangeMe-1234!'));
-        $this->createUser('kitchen@pos.local', 'Dapur', Permissions::ROLE_KITCHEN, env('SEED_KITCHEN_PASSWORD', 'ChangeMe-1234!'));
     }
 
     private function createUser(string $email, string $name, string $role, string $password): void

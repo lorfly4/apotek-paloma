@@ -1,10 +1,5 @@
 import Alpine from 'alpinejs';
-import { initEcho } from './echo';
-import { startBoardPolling } from './board-polling';
-import './cart';
-
 window.Alpine = Alpine;
-window.startBoardPolling = startBoardPolling;
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('cartCount', 0);
@@ -14,15 +9,6 @@ document.addEventListener('alpine:init', () => {
 });
 
 Alpine.start();
-
-if (window.EchoEnabled) {
-    try {
-        initEcho();
-    } catch (error) {
-        console.warn('Echo not available:', error);
-    }
-}
-
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

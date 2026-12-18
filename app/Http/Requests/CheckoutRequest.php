@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Models\Order;
 use App\Services\LocationTokenService;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class CheckoutRequest extends FormRequest
 {
@@ -40,9 +39,7 @@ class CheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'order_type' => ['required', 'in:'.implode(',', [Order::TYPE_DINE_IN, Order::TYPE_TAKE_AWAY, Order::TYPE_ROOM_SERVICE])],
-            'table_id' => ['required_if:order_type,'.Order::TYPE_DINE_IN, 'nullable', Rule::exists('dining_tables', 'id')->where('is_active', true)->whereNull('deleted_at')],
-            'room_id' => ['required_if:order_type,'.Order::TYPE_ROOM_SERVICE, 'nullable', Rule::exists('rooms', 'id')->where('is_active', true)->whereNull('deleted_at')],
+            'order_type' => ['required', 'in:'.Order::TYPE_TAKE_AWAY],
             'table_token' => ['nullable', 'string', 'max:512'],
             'customer_name' => ['nullable', 'string', 'max:100', 'regex:/^[\p{L}\p{M}\s.,\'-]+$/u'],
             'customer_phone' => ['nullable', 'regex:/^[0-9]{8,15}$/'],

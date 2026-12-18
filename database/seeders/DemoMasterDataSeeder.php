@@ -1,36 +1,32 @@
-q<?php
+<?php
 
 namespace Database\Seeders;
 
-use App\Models\Area;
 use App\Models\Category;
-use App\Models\DiningTable;
 use App\Models\Discount;
 use App\Models\PaymentMethod;
 use App\Models\Product;
-use App\Models\Room;
-use App\Services\WeeklyPromoService;
-use App\Support\DemoProductImages;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Optional demo master data. MUST NOT run in production (PRD §19).
+ * Data demo apotek untuk lingkungan lokal.
  */
 class DemoMasterDataSeeder extends Seeder
 {
     public function run(): void
     {
         if (app()->environment('production')) {
-            $this->command?->warn('Demo master data skipped in production.');
+            $this->command?->warn('Demo master data dilewati di production.');
 
             return;
         }
 
         $categories = [
-            ['name' => 'Makanan Utama', 'slug' => 'makanan-utama', 'sort_order' => 1],
-            ['name' => 'Minuman', 'slug' => 'minuman', 'sort_order' => 2],
-            ['name' => 'Dessert', 'slug' => 'dessert', 'sort_order' => 3],
+            ['name' => 'Obat Bebas', 'slug' => 'obat-bebas', 'sort_order' => 1],
+            ['name' => 'Obat Bebas Terbatas', 'slug' => 'obat-bebas-terbatas', 'sort_order' => 2],
+            ['name' => 'Alat Kesehatan', 'slug' => 'alat-kesehatan', 'sort_order' => 3],
+            ['name' => 'Suplement', 'slug' => 'suplement', 'sort_order' => 4],
         ];
 
         foreach ($categories as $category) {
@@ -38,25 +34,18 @@ class DemoMasterDataSeeder extends Seeder
         }
 
         $products = [
-            ['Nasi Goreng', 'NASGOR', 25000, 28000, 'Makanan Utama', true],
-            ['Ayam Bakar', 'AYAM', 30000, 35000, 'Makanan Utama', true],
-            ['Sate Ayam', 'SATE', 22000, 25000, 'Makanan Utama', true],
-            ['Es Teh Manis', 'ESTEH', 5000, 7000, 'Minuman', true],
-            ['Es Jeruk', 'ESJER', 6000, 8000, 'Minuman', true],
-            ['Kopi Susu', 'KOPISUSU', 12000, 15000, 'Minuman', true],
-            ['Pisang Goreng', 'PISGOR', 10000, 12000, 'Dessert', true],
-            ['Es Krim', 'ESKRIM', 15000, 18000, 'Dessert', true],
+            ['Paracetamol 500 mg', 'PARA500', 3000, 5000, 'obat-bebas'],
+            ['Amoxicillin 500 mg', 'AMOX500', 8000, 12000, 'obat-bebas-terbatas'],
+            ['Salbutamol Sirup', 'SALSIR', 18000, 25000, 'obat-bebas-terbatas'],
+            ['Termometer Digital', 'TERM01', 25000, 35000, 'alat-kesehatan'],
+            ['Masker Medis 3 Ply', 'MASK3P', 20000, 28000, 'alat-kesehatan'],
+            ['Vitamin C 1000 mg', 'VITC1000', 12000, 18000, 'suplement'],
         ];
 
-        foreach ($products as [$name, $sku, $cost, $price, $categoryName, $isKitchen]) {
-            $category = Category::where('slug', 'makanan-utama')->first();
-            if ($categoryName === 'Minuman') {
-                $category = Category::where('slug', 'minuman')->first();
-            } elseif ($categoryName === 'Dessert') {
-                $category = Category::where('slug', 'dessert')->first();
-            }
+        foreach ($products as [$name, $sku, $cost, $price, $categorySlug]) {
+            $category = Category::where('slug', $categorySlug)->firstOrFail();
 
-            $product = Product::updateOrCreate(
+            Product::updateOrCreate(
                 ['sku' => $sku],
                 [
                     'category_id' => $category->id,
@@ -64,58 +53,12 @@ class DemoMasterDataSeeder extends Seeder
                     'slug' => Str::slug($name),
                     'cost_price' => $cost,
                     'sale_price' => $price,
-                    'stock_type' => 'unlimited',
+                    'stock_type' => 'limited',
                     'stock' => 100,
                     'is_active' => true,
                     'is_available' => true,
-                    'is_kitchen' => $isKitchen,
+                    'is_kitchen' => false,
                 ]
-            );
-
-            app(DemoProductImages::class)->ensure($product);
-        }
-
-        $area = Area::updateOrCreate(
-            ['slug' => 'restoran-utama'],
-            [
-                'name' => 'Restoran Utama',
-                'type' => 'restaurant',
-                'description' => 'Area dining utama dengan suasana hijau dan nyaman',
-                'address' => 'https://www.google.com/maps/search/?api=1&query=-6.9043,107.6181',
-                'latitude' => -6.9043,
-                'longitude' => 107.6181,
-                'open_time' => '11:00',
-                'close_time' => '22:00',
-                'is_active' => true,
-            ]
-        );
-
-        for ($i = 1; $i <= 12; $i++) {
-            DiningTable::firstOrCreate(
-                ['table_number' => "T$i"],
-                ['area_id' => $area->id, 'name' => "Meja $i", 'status' => 'available', 'is_active' => true]
-            );
-        }
-
-        $villaArea = Area::updateOrCreate(
-            ['slug' => 'villa'],
-            [
-                'name' => 'Villa',
-                'type' => 'villa',
-                'description' => 'Kamar villa eksklusif untuk santap di dalam kamar',
-                'address' => 'https://www.google.com/maps/search/?api=1&query=-6.8082,107.6219',
-                'latitude' => -6.8082,
-                'longitude' => 107.6219,
-                'open_time' => '07:00',
-                'close_time' => '23:00',
-                'is_active' => true,
-            ]
-        );
-
-        for ($i = 1; $i <= 6; $i++) {
-            Room::firstOrCreate(
-                ['room_number' => "V$i"],
-                ['area_id' => $villaArea->id, 'name' => "Villa $i", 'status' => 'available', 'is_active' => true]
             );
         }
 
@@ -124,7 +67,7 @@ class DemoMasterDataSeeder extends Seeder
         PaymentMethod::firstOrCreate(['code' => 'debit_card'], ['name' => 'Kartu Debit', 'type' => 'online', 'is_active' => true, 'sort_order' => 3, 'config' => ['provider' => 'mock']]);
 
         Discount::firstOrCreate(
-            ['code' => 'GRATIS10'],
+            ['code' => 'DISKON10'],
             [
                 'name' => 'Diskon 10%',
                 'type' => 'percentage',
@@ -136,7 +79,5 @@ class DemoMasterDataSeeder extends Seeder
                 'is_active' => true,
             ]
         );
-
-        app(WeeklyPromoService::class)->ensureCurrent();
     }
 }

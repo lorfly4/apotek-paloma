@@ -5,7 +5,7 @@
 
 @section('content')
     @php
-        $typeLabels = ['dine_in' => 'Dine In', 'take_away' => 'Take Away', 'room_service' => 'Room Service'];
+        $typeLabels = [\App\Models\Order::TYPE_TAKE_AWAY => 'Penjualan'];
         $paymentLabels = ['pending' => 'Belum Bayar', 'paid' => 'Lunas', 'failed' => 'Gagal', 'expired' => 'Kadaluarsa'];
         $totalPaid = $order->payments()->where('status', \App\Models\Payment::STATUS_PAID)->sum('amount');
         $remaining = max(0, $order->grand_total - $totalPaid);
@@ -23,7 +23,6 @@
             <h1 class="text-2xl font-bold text-gray-900">{{ $order->order_number }}</h1>
             <p class="text-sm text-gray-500">{{ $order->ordered_at?->format('d M Y H:i') }}
                 · {{ $typeLabels[$order->order_type] ?? $order->order_type }}
-                @if ($order->area) · {{ $order->area->name }} / {{ $order->locationLabel() }} @endif
             </p>
         </div>
         <div class="flex items-center gap-2">

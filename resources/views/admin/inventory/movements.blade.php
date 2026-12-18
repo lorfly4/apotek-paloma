@@ -12,26 +12,17 @@
     <div class="card overflow-hidden">
         <form method="GET" action="{{ route('admin.inventory.movements') }}" class="flex flex-wrap items-end gap-3 border-b border-gray-200 px-5 py-4">
             <div>
-                <label for="ingredient" class="label">Bahan Baku</label>
-                <input id="ingredient" type="search" name="ingredient" value="{{ request('ingredient') }}" placeholder="Nama/kode bahan..." class="input w-48">
+                <label for="product" class="label">Produk</label>
+                <input id="product" type="search" name="product" value="{{ request('product') }}" placeholder="Nama/kode produk..." class="input w-48">
             </div>
             <div>
                 <label for="type" class="label">Tipe</label>
                 <select id="type" name="type" class="select w-40">
                     <option value="">Semua</option>
-                    @foreach (['IN', 'OUT', 'ADJUSTMENT', 'REVERSAL', 'TRANSFER'] as $type)
+                    @foreach (['IN', 'OUT', 'ADJUSTMENT', 'REVERSAL'] as $type)
                         <option value="{{ $type }}" {{ request('type') === $type ? 'selected' : '' }}>
-                            {{ $type === 'IN' ? 'Masuk' : ($type === 'OUT' ? 'Keluar' : ($type === 'TRANSFER' ? 'Transfer' : ($type === 'REVERSAL' ? 'Pengembalian' : 'Penyesuaian'))) }}
+                            {{ $type === 'IN' ? 'Masuk' : ($type === 'OUT' ? 'Keluar' : ($type === 'REVERSAL' ? 'Pengembalian' : 'Penyesuaian')) }}
                         </option>
-                    @endforeach
-                </select>
-            </div>
-            <div>
-                <label for="warehouse" class="label">Gudang</label>
-                <select id="warehouse" name="warehouse" class="select w-44">
-                    <option value="">Semua</option>
-                    @foreach ($warehouses as $warehouse)
-                        <option value="{{ $warehouse->id }}" {{ request('warehouse') == $warehouse->id ? 'selected' : '' }}>{{ $warehouse->name }}</option>
                     @endforeach
                 </select>
             </div>
@@ -40,7 +31,7 @@
                 <input id="date" type="date" name="date" value="{{ request('date') }}" class="input w-44">
             </div>
             <button type="submit" class="btn btn-secondary">Filter</button>
-            @if (request()->has('ingredient') || request('type') || request('warehouse') || request('date'))
+            @if (request()->has('product') || request('type') || request('date'))
                 <a href="{{ route('admin.inventory.movements') }}" class="btn btn-secondary">Reset</a>
             @endif
         </form>
@@ -50,11 +41,10 @@
                 <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
                     <tr>
                         <th class="px-5 py-3 font-medium">Waktu</th>
-                        <th class="px-5 py-3 font-medium">Bahan Baku</th>
+                        <th class="px-5 py-3 font-medium">Produk</th>
                         <th class="px-5 py-3 font-medium">Tipe</th>
                         <th class="px-5 py-3 font-medium">Perubahan</th>
                         <th class="px-5 py-3 font-medium">Stok Akhir</th>
-                        <th class="px-5 py-3 font-medium">Gudang</th>
                         <th class="px-5 py-3 font-medium">Referensi</th>
                         <th class="px-5 py-3 font-medium">Catatan</th>
                         <th class="px-5 py-3 font-medium">Oleh</th>
@@ -64,7 +54,7 @@
                     @forelse ($movements as $movement)
                         <tr>
                             <td class="px-5 py-3 text-sm text-gray-600">{{ $movement->created_at?->format('d M Y H:i') }}</td>
-                            <td class="px-5 py-3 text-sm font-medium text-gray-900">{{ $movement->ingredient?->name ?? '-' }}</td>
+                            <td class="px-5 py-3 text-sm font-medium text-gray-900">{{ $movement->product?->name ?? '-' }}</td>
                             <td class="px-5 py-3">
                                 @php
                                     $typeMeta = [
@@ -72,7 +62,6 @@
                                         'OUT' => ['Keluar', 'bg-red-100 text-red-700'],
                                         'ADJUSTMENT' => ['Penyesuaian', 'bg-blue-100 text-blue-700'],
                                         'REVERSAL' => ['Pengembalian', 'bg-amber-100 text-amber-700'],
-                                        'TRANSFER' => ['Transfer', 'bg-purple-100 text-purple-700'],
                                     ][$movement->type] ?? [$movement->type, 'bg-gray-100 text-gray-600'];
                                 @endphp
                                 <span class="badge {{ $typeMeta[1] }}">{{ $typeMeta[0] }}</span>
@@ -88,16 +77,7 @@
                             </td>
                             <td class="px-5 py-3 text-sm text-gray-900">{{ $movement->after }} {{ $movement->unit }}</td>
                             <td class="px-5 py-3 text-sm text-gray-600">
-                                @if ($movement->type === 'TRANSFER' && $movement->toWarehouse)
-                                    {{ $movement->warehouse?->name }} &rarr; {{ $movement->toWarehouse->name }}
-                                @else
-                                    {{ $movement->warehouse?->name ?? '-' }}
-                                @endif
-                            </td>
-                            <td class="px-5 py-3 text-sm text-gray-600">
-                                @if (in_array($movement->reference_type, ['Supplier', \App\Models\Supplier::class], true))
-                                    {{ $movement->supplier?->name ?? 'SUPPLIER #'.$movement->reference_id }}
-                                @elseif ($movement->reference_type !== 'NONE')
+                                @if ($movement->reference_type && $movement->reference_type !== 'NONE')
                                     {{ strtoupper($movement->reference_type) }} #{{ $movement->reference_id ?? '' }}
                                 @else
                                     -
@@ -108,7 +88,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="px-5 py-10 text-center text-sm text-gray-500">Belum ada pergerakan stok.</td>
+                            <td colspan="8" class="px-5 py-10 text-center text-sm text-gray-500">Belum ada pergerakan stok.</td>
                         </tr>
                     @endforelse
                 </tbody>

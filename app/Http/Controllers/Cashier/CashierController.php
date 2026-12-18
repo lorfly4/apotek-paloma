@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Cashier;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cashier\StoreCashierOrderRequest;
-use App\Models\DiningTable;
 use App\Models\Order;
 use App\Models\PaymentMethod;
 use App\Models\Product;
@@ -46,14 +45,8 @@ class CashierController extends Controller
             ->visible()
             ->orderBy('name')
             ->get(['id', 'name', 'sale_price', 'stock_type', 'stock']);
-        $tables = DiningTable::query()
-            ->with('area')
-            ->where('is_active', true)
-            ->where('status', 'available')
-            ->orderBy('table_number')
-            ->get(['id', 'area_id', 'table_number', 'name']);
 
-        return view('cashier.create', compact('products', 'tables'));
+        return view('cashier.create', compact('products'));
     }
 
     public function store(
@@ -62,21 +55,6 @@ class CashierController extends Controller
         AuditLogger $audit,
     ): RedirectResponse {
         $validated = $request->validated();
-        $table = null;
-
-        if ($validated['order_type'] === Order::TYPE_DINE_IN) {
-            $table = DiningTable::query()
-                ->where('is_active', true)
-                ->where('status', 'available')
-                ->find($validated['table_id']);
-
-            if ($table === null) {
-                return back()->withInput()->withErrors([
-                    'table_id' => 'Meja yang dipilih sudah tidak tersedia. Silakan pilih meja lain.',
-                ]);
-            }
-        }
-
         $items = collect($validated['product_ids'])
             ->map(fn (string|int $productId): array => [
                 'product_id' => (int) $productId,
@@ -88,8 +66,6 @@ class CashierController extends Controller
         try {
             $result = $checkout->checkout($items, $validated['order_type'], [
                 'created_by' => $request->user()->id,
-                'table_id' => $table?->id,
-                'area_id' => $table?->area_id,
             ]);
         } catch (RuntimeException $exception) {
             return back()->withInput()->with('error', $exception->getMessage());
@@ -110,7 +86,7 @@ class CashierController extends Controller
     {
         Gate::authorize('order.view');
 
-        $order->load(['items', 'table', 'room', 'area', 'payments.paymentMethod', 'statusHistories.actor', 'cancellation.actor']);
+        $order->load(['items', 'payments.paymentMethod', 'statusHistories.actor', 'cancellation.actor']);
         $methods = PaymentMethod::where('is_active', true)->orderBy('sort_order')->get();
         $products = Product::query()
             ->visible()
@@ -125,7 +101,6 @@ class CashierController extends Controller
         Gate::authorize('order.view');
 
         $orders = Order::query()
-            ->with(['table', 'room', 'area', 'payments.paymentMethod'])
             ->when($request->filled('date_from'), fn ($q, $v) => $q->whereDate('ordered_at', '>=', $v))
             ->when($request->filled('date_to'), fn ($q, $v) => $q->whereDate('ordered_at', '<=', $v))
             ->when($request->filled('status'), fn ($q, $v) => $q->where('order_status', $v))

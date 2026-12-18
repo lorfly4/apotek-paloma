@@ -5,7 +5,7 @@
 
 @section('content')
     @php
-        $typeLabels = ['dine_in' => 'Dine In', 'take_away' => 'Take Away', 'room_service' => 'Room Service'];
+        $typeLabels = [\App\Models\Order::TYPE_TAKE_AWAY => 'Penjualan'];
     @endphp
 
     <div class="card mb-6 p-5">
@@ -57,7 +57,7 @@
                         <tr>
                             <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ $order->order_number }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $order->ordered_at?->format('d M Y H:i') }}</td>
-                            <td class="px-4 py-3 text-sm text-gray-600">{{ $typeLabels[$order->order_type] ?? $order->order_type }} @if ($order->area) · {{ $order->locationLabel() }} @endif</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ $typeLabels[$order->order_type] ?? $order->order_type }}</td>
                             <td class="px-4 py-3">
                                 @if ($order->order_status === \App\Models\Order::STATUS_COMPLETED)
                                     <span class="badge bg-emerald-100 text-emerald-700">Selesai</span>
